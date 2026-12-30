@@ -65,6 +65,13 @@ def get_compounds():
     return jsonify({"compounds": model.get_compound_info()})
 
 
+@app.before_request
+def validate_payload():
+    if request.endpoint in {"run_simulation", "run_sensitivity", "single_simulation"} and request.method == "POST":
+        if not isinstance(request.get_json(silent=True), dict):
+            return jsonify({"error": "Expected a JSON object"}), 400
+
+
 @app.route("/api/simulate", methods=["POST"])
 def run_simulation():
     """
