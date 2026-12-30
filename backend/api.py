@@ -86,6 +86,14 @@ def run_simulation():
         return jsonify({"error": "n_simulations must be a positive integer"}), 400
     n_sims = min(int(count), 5000)
     sc_prob = data.get("sc_probability")
+    if sc_prob is not None:
+        try:
+            probability = float(sc_prob)
+        except (TypeError, ValueError, OverflowError):
+            probability = None
+        if isinstance(sc_prob, bool) or probability is None or not 0 <= probability <= 1:
+            return jsonify({"error": "sc_probability must be between 0 and 1"}), 400
+        sc_prob = probability
     weather = data.get("weather", "dry")
     aggression = float(data.get("aggression", 0.5))
     custom_strategies = data.get("strategies")
@@ -111,7 +119,7 @@ def run_simulation():
     evaluation = engine.evaluate_strategies(
         strategies=strategies,
         n_simulations=n_sims,
-        sc_probability=float(sc_prob) if sc_prob is not None else None,
+        sc_probability=sc_prob,
         weather=weather,
         aggression=aggression,
     )
