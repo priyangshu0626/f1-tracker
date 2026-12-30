@@ -81,7 +81,10 @@ def run_simulation():
     data = request.get_json()
 
     track_name = data.get("track", "monza")
-    n_sims = min(int(data.get("n_simulations", 1000)), 5000)
+    count = data.get("n_simulations", 1000)
+    if isinstance(count, bool) or not str(count).isascii() or not str(count).isdigit() or len(str(count)) > 16 or int(count) < 1:
+        return jsonify({"error": "n_simulations must be a positive integer"}), 400
+    n_sims = min(int(count), 5000)
     sc_prob = data.get("sc_probability")
     weather = data.get("weather", "dry")
     aggression = float(data.get("aggression", 0.5))
@@ -131,7 +134,10 @@ def run_sensitivity():
     """
     data = request.get_json()
     track_name = data.get("track", "monza")
-    n_sims = min(int(data.get("n_simulations", 500)), 2000)
+    count = data.get("n_simulations", 500)
+    if isinstance(count, bool) or not str(count).isascii() or not str(count).isdigit() or len(str(count)) > 16 or int(count) < 1:
+        return jsonify({"error": "n_simulations must be a positive integer"}), 400
+    n_sims = min(int(count), 2000)
     aggression = float(data.get("aggression", 0.5))
     strategy_stints = data.get("strategy")
 
